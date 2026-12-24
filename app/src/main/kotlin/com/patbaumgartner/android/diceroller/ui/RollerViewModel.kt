@@ -41,9 +41,6 @@ class RollerViewModel(
     private val _lockedValues = MutableStateFlow<Map<Int, Int>>(emptyMap())
     val lockedValues: StateFlow<Map<Int, Int>> = _lockedValues.asStateFlow()
 
-    private val _isRolling = MutableStateFlow(false)
-    val isRolling: StateFlow<Boolean> = _isRolling.asStateFlow()
-
     init {
         refreshPresets()
     }
@@ -118,7 +115,9 @@ class RollerViewModel(
 
     fun savePreset(name: String): PresetSaveResult {
         if (!Limits.canAddPreset(_presets.value.size)) return PresetSaveResult.LIMIT_REACHED
-        val preset = DicePreset(name = name, settings = _settings.value)
+        val cappedName = name.trim().take(Limits.MAX_PRESET_NAME_LENGTH)
+        if (cappedName.isBlank()) return PresetSaveResult.LIMIT_REACHED
+        val preset = DicePreset(name = cappedName, settings = _settings.value)
         return try {
             if (!settingsRepository.savePreset(preset)) return PresetSaveResult.LIMIT_REACHED
             refreshPresets()

@@ -7,6 +7,7 @@
 
     <string name="action_roll">Roll</string>
     <string name="action_delete">Delete preset</string>
+    <string name="action_cancel">Cancel</string>
 
     <string name="dice_count_label">Dice: %1$d</string>
     <string name="die_type_label">Die type</string>
@@ -38,6 +39,8 @@
     <string name="history_empty_title">No rolls yet</string>
     <string name="history_empty_hint">Roll the dice and your recent results will show up here.</string>
     <string name="history_clear">Clear history</string>
+    <string name="history_clear_confirm">Clear all roll history?</string>
+    <string name="delete_preset_confirm">Delete this preset?</string>
 
     <string name="die_summary">%1$d × %2$s</string>
 
@@ -48,7 +51,7 @@
     <string name="total_short_label">%1$d</string>
     <string name="cd_menu">More options</string>
     <string name="cd_back">Back</string>
-    <string name="hint_roll">Tap the dice or the circle to roll</string>
+    <string name="hint_roll">Tap the circle to roll</string>
     <string name="hint_lock">Tap a die to lock its value</string>
     <string name="settings_dice_section">Dice</string>
     <string name="action_close">Close</string>

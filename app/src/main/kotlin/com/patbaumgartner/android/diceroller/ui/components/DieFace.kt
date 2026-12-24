@@ -48,7 +48,6 @@ fun DieFace(
     )
     val faceTop = if (isLocked) accent.darken() else accent
     val faceBottom = faceTop.darken()
-    val faceInk = faceInk(accent)
 
     Box(
         modifier = modifier
@@ -64,14 +63,14 @@ fun DieFace(
             },
         contentAlignment = Alignment.Center,
     ) {
-        PipsOrNumber(value = value, ink = faceInk, showPips = showPips)
+        PipsOrNumber(value = value, ink = faceInk(accent), showPips = showPips)
         if (isLocked) {
             Box(Modifier.matchParentSize()) {
                 LockBadge(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp),
-                    tint = faceInk.copy(alpha = 0.9f),
+                    tint = faceInk(accent).copy(alpha = 0.9f),
                 )
             }
         }

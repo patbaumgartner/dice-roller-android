@@ -59,9 +59,9 @@ app to make the two apps feel like a family.
 | Weight | Role |
 | - | - |
 | Light | Secondary labels, metadata |
-| Regular | Body text, dice values, descriptions |
+| Regular | Body text, descriptions |
 | Medium | Subtitles, active labels |
-| Semibold | Headlines, total display, button labels |
+| SemiBold | Headlines, total display, button labels, dice numerals |
 
 **Colour** anchors on a brand-cyan palette with warm neutral surfaces. Both
 light and dark schemes are fully defined in code and verified against the

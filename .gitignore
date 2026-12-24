@@ -28,7 +28,7 @@ out/
 keystore.properties
 google-services.json
 service-account*.json
-!debug.keystore
+*.keystore
 
 .DS_Store
 Thumbs.db

@@ -3,3 +3,6 @@ Copyright 2026 Patrick Baumgartner
 
 This product includes no third-party libraries beyond the Apache-licensed
 AndroidX and Kotlin tooling resolved at build time.
+
+It bundles the Manrope font in four weights (SIL Open Font License 1.1) for
+typography. See app/src/main/res/raw/manrope_license.txt for the license text.

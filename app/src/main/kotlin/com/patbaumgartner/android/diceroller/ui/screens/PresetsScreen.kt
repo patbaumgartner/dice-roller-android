@@ -17,20 +17,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.patbaumgartner.android.diceroller.R
 import com.patbaumgartner.android.diceroller.domain.model.DicePreset
@@ -45,6 +50,9 @@ internal fun PresetsScreen(
     onDelete: (String) -> Unit,
     onBack: () -> Unit,
 ) {
+    var pendingDeleteId by remember { mutableStateOf<String?>(null) }
+    val pendingDelete = pendingDeleteId != null
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -71,14 +79,14 @@ internal fun PresetsScreen(
                 Text(
                     stringResource(R.string.presets_empty_title),
                     style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
                 Spacer(Modifier.height(10.dp))
                 Text(
                     stringResource(R.string.presets_empty_hint),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
             }
         } else if (presets.isNotEmpty()) {
@@ -90,11 +98,32 @@ internal fun PresetsScreen(
                     PresetRow(
                         preset = preset,
                         onApply = onApply,
-                        onDelete = onDelete,
+                        onDelete = { pendingDeleteId = it },
                     )
                 }
             }
         }
+    }
+
+    if (pendingDelete) {
+        AlertDialog(
+            onDismissRequest = { pendingDeleteId = null },
+            title = { Text(stringResource(R.string.action_delete)) },
+            text = { Text(stringResource(R.string.delete_preset_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onApply(presets.first { it.id == pendingDeleteId })
+                    pendingDeleteId = null
+                }) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDeleteId = null }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
     }
 }
 
@@ -123,13 +152,18 @@ private fun PresetRow(
             Text(
                 text = preset.settings.diceCount.toString(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
             )
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(preset.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                preset.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             Text(
                 text = stringResource(R.string.die_summary, preset.settings.diceCount, dieLabel(preset.settings.dieConfig)),
                 style = MaterialTheme.typography.bodyMedium,

@@ -9,6 +9,7 @@ object Limits {
     const val MAX_DICE = 40
     const val MAX_PRESETS = 10
     const val HISTORY_LIMIT = 50
+    const val MAX_PRESET_NAME_LENGTH = 40
 
     /** Bounds of an editable custom die range, inclusive. */
     const val MIN_CUSTOM = 0

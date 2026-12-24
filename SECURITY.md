@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Dice Roller is pre-1.0 software. Security fixes are applied to the latest
-commit on `main`; older commits and locally modified APKs are not supported.
+Dice Roller security fixes are applied to the latest release and main.
+Older commits and locally modified APKs are not supported.
 
 ## Report a vulnerability
 
@@ -14,9 +14,9 @@ Please use GitHub's private vulnerability reporting flow at:
 Include the affected version or commit, Android version, impact, reproduction
 steps, and any proposed mitigation.
 
-You should receive an acknowledgement within seven days. Valid reports will be
-investigated privately, fixed on supported code, and disclosed after affected
-users have a reasonable opportunity to update.
+You should receive an acknowledgement within seven days. Valid reports will
+be investigated privately, fixed on supported code, and disclosed after
+affected users have a reasonable opportunity to update.
 
 ## Scope notes
 

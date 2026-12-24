@@ -270,7 +270,6 @@ private fun dieSizeFor(count: Int) = when {
     count <= 4 -> 96.dp
     count <= 9 -> 84.dp
     count <= 12 -> 72.dp
-    count <= 20 -> 60.dp
     else -> 60.dp
 }
 

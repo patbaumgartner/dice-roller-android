@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.patbaumgartner.android.diceroller.R
+import com.patbaumgartner.android.diceroller.ui.theme.DiceRollerFontFamily
 
 /**
  * A rounded die with an opaque top-to-bottom gradient, pips for faces 1-6 and the
@@ -56,7 +57,7 @@ fun DieFace(
                 Brush.verticalGradient(listOf(faceTop, faceBottom)),
             )
             .clickable(onClick = onClick)
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 contentDescription = dieDescription
                 stateDescription = lockDescription
             },
@@ -114,8 +115,9 @@ private fun PipsOrNumber(value: Int, ink: Color, showPips: Boolean) {
         Text(
             text = value.toString(),
             fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = ink,
+            fontFamily = DiceRollerFontFamily,
         )
         return
     }

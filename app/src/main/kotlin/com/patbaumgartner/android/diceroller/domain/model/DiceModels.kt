@@ -44,10 +44,8 @@ data class DieConfig(
 
 @Serializable
 data class RollEntry(
-    val id: Long = System.currentTimeMillis(),
     val values: List<Int>,
     val config: DieConfig,
-    val lockedIndices: Set<Int> = emptySet(),
 )
 
 @Serializable
@@ -82,5 +80,4 @@ data class DicePreset(
     val id: String = java.util.UUID.randomUUID().toString(),
     val name: String,
     val settings: RollSettings,
-    val createdAt: Long? = null,
 )

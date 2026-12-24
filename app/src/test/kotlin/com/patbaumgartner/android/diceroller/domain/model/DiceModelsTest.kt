@@ -72,12 +72,11 @@ class DiceModelsTest {
     }
 
     @Test
-    fun `roll entry holds values config and locked indices`() {
+    fun `roll entry holds values and config`() {
         val config = DieConfig(DieType.D6)
-        val entry = RollEntry(values = listOf(1, 2, 3), config = config, lockedIndices = setOf(0))
+        val entry = RollEntry(values = listOf(1, 2, 3), config = config)
         assertEquals(3, entry.values.size)
         assertEquals(config, entry.config)
-        assertEquals(setOf(0), entry.lockedIndices)
     }
 
     @Test

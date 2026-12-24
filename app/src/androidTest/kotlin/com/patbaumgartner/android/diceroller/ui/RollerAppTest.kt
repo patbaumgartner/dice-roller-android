@@ -109,6 +109,11 @@ class RollerAppTest {
         compose.onNodeWithText(str(R.string.screen_history)).performClick()
         compose.onNodeWithText(str(R.string.history_clear)).assertIsDisplayed()
         compose.onNodeWithText(str(R.string.history_clear)).performClick()
+        compose.onNodeWithText(str(R.string.history_clear_confirm)).assertIsDisplayed()
+        compose.onNodeWithTag("history_clear_confirm").performClick()
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText(str(R.string.history_empty_title)).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText(str(R.string.history_empty_title)).assertIsDisplayed()
     }
 

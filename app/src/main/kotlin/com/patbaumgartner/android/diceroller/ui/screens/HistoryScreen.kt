@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -99,10 +100,13 @@ internal fun HistoryScreen(
             title = { Text(stringResource(R.string.history_clear)) },
             text = { Text(stringResource(R.string.history_clear_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
-                    onClear()
-                    showClearDialog = false
-                }) {
+                TextButton(
+                    onClick = {
+                        onClear()
+                        showClearDialog = false
+                    },
+                    modifier = Modifier.testTag("history_clear_confirm"),
+                ) {
                     Text(stringResource(R.string.history_clear))
                 }
             },

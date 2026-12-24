@@ -20,7 +20,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.mergeDescendants
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -59,10 +58,9 @@ fun DieFace(
                 Brush.verticalGradient(listOf(faceTop, faceBottom)),
             )
             .clickable(onClick = onClick)
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 contentDescription = dieDescription
                 stateDescription = lockDescription
-                mergeDescendants = true
             },
         contentAlignment = Alignment.Center,
     ) {

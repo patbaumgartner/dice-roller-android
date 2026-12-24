@@ -50,8 +50,8 @@ class ShakeAlgorithmTest {
                 break
             }
         }
-        // Try to fire again within cooldown
-        val secondSamples = createShakeTrace(startOffset = firstFireTime + 200)
+        // Try to fire again well within the 500ms cooldown
+        val secondSamples = createShakeTrace(startOffset = firstFireTime + 50, duration = 350)
         var secondFire = false
         for (sample in secondSamples) {
             if (algo.update(sample.time, sample.x, sample.y, sample.z)) {
@@ -114,19 +114,18 @@ class ShakeAlgorithmTest {
      * Real shake: rapid oscillation back and forth, exceeding threshold.
      * Characterised by direction reversals and high acceleration.
      */
-    private fun createShakeTrace(startOffset: Long = 0): List<Sample> {
+    private fun createShakeTrace(startOffset: Long = 0, duration: Long = 600): List<Sample> {
         val samples = mutableListOf<Sample>()
-        val duration = 400L // 400ms shake
         val points = 30
 
         for (i in 0..points) {
             val t = i.toFloat() / points
             val time = (t * duration + startOffset).toLong()
-            // Oscillating acceleration - typical of a shake
-            // Add enough magnitude to exceed threshold
+            // Oscillating acceleration - typical of a shake; long enough that the
+            // ~10-sample reversal window fills and the magnitude exceeds the threshold
             val amp = 15f
-            val x = amp * kotlin.math.sin(3 * t * Math.PI).toFloat()
-            val y = amp * kotlin.math.cos(5 * t * Math.PI).toFloat()
+            val x = amp * kotlin.math.sin(6 * t * Math.PI).toFloat()
+            val y = amp * kotlin.math.cos(8 * t * Math.PI).toFloat()
             val z = 9.81f + amp * 0.5f * kotlin.math.sin(2 * t * Math.PI).toFloat()
             samples.add(Sample(time, x, y, z))
         }

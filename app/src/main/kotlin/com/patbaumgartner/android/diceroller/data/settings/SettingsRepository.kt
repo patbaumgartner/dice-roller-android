@@ -11,6 +11,7 @@ import com.patbaumgartner.android.diceroller.domain.model.DisplayMode
 import com.patbaumgartner.android.diceroller.domain.model.Limits
 import com.patbaumgartner.android.diceroller.domain.model.RollSettings
 import com.patbaumgartner.android.diceroller.domain.model.normalized
+import kotlin.enums.enumEntries
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -121,13 +122,13 @@ class SettingsRepository(context: Context) : SettingsStore {
     private inline fun <reified T : Enum<T>> readEnum(key: String, default: T): T {
         val stored = prefs.getString(key, null)
         if (stored != null) {
-            val byName = T.entries.firstOrNull { it.name == stored }
+            val byName = enumEntries<T>().firstOrNull { it.name == stored }
             if (byName != null) return byName
         }
         // Backward compatibility: try reading as integer ordinal
         val ordinal = prefs.getInt(key, -1)
         if (ordinal >= 0) {
-            val byOrdinal = T.entries.getOrNull(ordinal)
+            val byOrdinal = enumEntries<T>().getOrNull(ordinal)
             if (byOrdinal != null) {
                 // Migrate to name format on next save
                 return byOrdinal

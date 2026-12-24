@@ -2,18 +2,17 @@ package com.patbaumgartner.android.diceroller.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -37,7 +36,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.patbaumgartner.android.diceroller.R
@@ -193,9 +191,11 @@ private fun DiceCountRow(count: Int, onCountChange: (Int) -> Unit) {
             text = stringResource(R.string.dice_count_label, count),
             style = MaterialTheme.typography.titleMedium,
         )
+        var pendingCount by remember { mutableStateOf(count) }
         Slider(
-            value = count.toFloat(),
-            onValueChange = { onCountChange(it.toInt()) },
+            value = pendingCount.toFloat(),
+            onValueChange = { pendingCount = it.toInt() },
+            onValueChangeFinished = { onCountChange(pendingCount) },
             modifier = Modifier.testTag("dice-count-slider"),
             valueRange = RollerViewModel.MIN_DICE.toFloat()..RollerViewModel.MAX_DICE.toFloat(),
             steps = RollerViewModel.MAX_DICE - RollerViewModel.MIN_DICE - 1,
@@ -239,10 +239,16 @@ private fun DieTypeRow(config: DieConfig, onConfigChange: (DieConfig) -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            var pendingMin by remember { mutableStateOf(config.minValue) }
+            var pendingMax by remember { mutableStateOf(config.maxValue) }
             RangeSlider(
-                value = config.minValue.toFloat()..config.maxValue.toFloat(),
+                value = pendingMin.toFloat()..pendingMax.toFloat(),
                 onValueChange = { range ->
-                    onConfigChange(DieConfig.custom(range.start.toInt(), range.endInclusive.toInt()))
+                    pendingMin = range.start.toInt()
+                    pendingMax = range.endInclusive.toInt()
+                },
+                onValueChangeFinished = {
+                    onConfigChange(DieConfig.custom(pendingMin, pendingMax))
                 },
                 valueRange = Limits.MIN_CUSTOM.toFloat()..Limits.MAX_CUSTOM.toFloat(),
                 steps = Limits.MAX_CUSTOM - Limits.MIN_CUSTOM - 1,

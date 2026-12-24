@@ -20,12 +20,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.mergeDescendants
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.patbaumgartner.android.diceroller.R
+import com.patbaumgartner.android.diceroller.ui.theme.DiceRollerFontFamily
 
 /**
  * A rounded die with an opaque top-to-bottom gradient, pips for faces 1-6 and the
@@ -47,6 +49,7 @@ fun DieFace(
     )
     val faceTop = if (isLocked) accent.darken() else accent
     val faceBottom = faceTop.darken()
+    val faceInk = faceInk(accent)
 
     Box(
         modifier = modifier
@@ -59,17 +62,18 @@ fun DieFace(
             .semantics {
                 contentDescription = dieDescription
                 stateDescription = lockDescription
+                mergeDescendants = true
             },
         contentAlignment = Alignment.Center,
     ) {
-        PipsOrNumber(value = value, ink = faceInk(accent), showPips = showPips)
+        PipsOrNumber(value = value, ink = faceInk, showPips = showPips)
         if (isLocked) {
             Box(Modifier.matchParentSize()) {
                 LockBadge(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(8.dp),
-                    tint = faceInk(accent).copy(alpha = 0.9f),
+                    tint = faceInk.copy(alpha = 0.9f),
                 )
             }
         }
@@ -114,8 +118,9 @@ private fun PipsOrNumber(value: Int, ink: Color, showPips: Boolean) {
         Text(
             text = value.toString(),
             fontSize = 22.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = ink,
+            fontFamily = DiceRollerFontFamily,
         )
         return
     }

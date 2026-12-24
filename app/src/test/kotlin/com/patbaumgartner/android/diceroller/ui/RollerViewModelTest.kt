@@ -90,6 +90,45 @@ class RollerViewModelTest {
     }
 
     @Test
+    fun `preset cap is enforced when saving`() {
+        val viewModel = RollerViewModel(FakeSettingsStore())
+        // Fill to max
+        repeat(Limits.MAX_PRESETS) { viewModel.savePreset("Preset $it") }
+        assertEquals("should be at max presets", Limits.MAX_PRESETS, viewModel.presets.value.size)
+        // Next save should fail
+        assertEquals(
+            "saving beyond max should return LIMIT_REACHED",
+            RollerViewModel.PresetSaveResult.LIMIT_REACHED,
+            viewModel.savePreset("Extra preset"),
+        )
+    }
+
+    @Test
+    fun `preset name is trimmed and capped at max length`() {
+        val viewModel = RollerViewModel(FakeSettingsStore())
+        val longName = "a".repeat(Limits.MAX_PRESET_NAME_LENGTH + 50)
+        val result = viewModel.savePreset("  $longName  ")
+        assertEquals(RollerViewModel.PresetSaveResult.SAVED, result)
+        val saved = viewModel.presets.value.first()
+        assertEquals("name should be trimmed and capped", "a".repeat(Limits.MAX_PRESET_NAME_LENGTH), saved.name)
+    }
+
+    @Test
+    fun `blank preset name is rejected`() {
+        val viewModel = RollerViewModel(FakeSettingsStore())
+        assertEquals(
+            "blank name should return LIMIT_REACHED",
+            RollerViewModel.PresetSaveResult.LIMIT_REACHED,
+            viewModel.savePreset(""),
+        )
+        assertEquals(
+            "whitespace-only name should return LIMIT_REACHED",
+            RollerViewModel.PresetSaveResult.LIMIT_REACHED,
+            viewModel.savePreset("   "),
+        )
+    }
+
+    @Test
     fun `corrupt preset storage is reported without overwriting it`() {
         val store = FakeSettingsStore().apply { presetsCorrupt = true }
         val viewModel = RollerViewModel(store)

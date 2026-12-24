@@ -42,6 +42,8 @@ for (const required of [
   'DiceModelsTest',
   'LimitsTest',
   'RollerViewModelTest',
+  'TypographyTest',
+  'ShakeAlgorithmTest',
 ]) {
   if (!classList.includes(required)) fail(`expected test class not found: ${required}`);
 }

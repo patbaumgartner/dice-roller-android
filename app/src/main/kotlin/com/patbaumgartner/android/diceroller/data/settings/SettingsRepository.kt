@@ -71,6 +71,7 @@ class SettingsRepository(context: Context) : SettingsStore {
         return try {
             json.decodeFromString<List<DicePreset>>(raw)
                 .map { preset -> preset.copy(settings = preset.settings.normalized()) }
+                .let(Limits::cappedPresets)
         } catch (e: SerializationException) {
             throw PresetStorageException(e)
         }
@@ -116,26 +117,19 @@ class SettingsRepository(context: Context) : SettingsStore {
     }
 
     /**
-     * Reads an enum by name. Falls back to ordinal integer for backward compatibility
-     * with old persisted settings. Returns the default if neither format is found.
+     * Reads an enum tolerating both persisted formats. Published builds stored
+     * [DisplayMode] and [AnimationSpeed] as Int ordinals; this code stores names.
+     * Typed getters throw ClassCastException on the wrong format, so the raw
+     * value is read once and branched on its runtime type. Legacy ordinals are
+     * re-persisted as names by the next [saveSettings]; an unknown name or
+     * out-of-range ordinal falls back to [default].
      */
-    private inline fun <reified T : Enum<T>> readEnum(key: String, default: T): T {
-        val stored = prefs.getString(key, null)
-        if (stored != null) {
-            val byName = enumEntries<T>().firstOrNull { it.name == stored }
-            if (byName != null) return byName
+    private inline fun <reified T : Enum<T>> readEnum(key: String, default: T): T =
+        when (val stored = prefs.all[key]) {
+            is String -> enumEntries<T>().firstOrNull { it.name == stored } ?: default
+            is Int -> enumEntries<T>().getOrNull(stored) ?: default
+            else -> default
         }
-        // Backward compatibility: try reading as integer ordinal
-        val ordinal = prefs.getInt(key, -1)
-        if (ordinal >= 0) {
-            val byOrdinal = enumEntries<T>().getOrNull(ordinal)
-            if (byOrdinal != null) {
-                // Migrate to name format on next save
-                return byOrdinal
-            }
-        }
-        return default
-    }
 
     companion object {
         private const val PREFS_NAME = "dice_roller_prefs"

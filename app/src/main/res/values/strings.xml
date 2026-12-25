@@ -31,7 +31,8 @@
     <string name="preset_name_hint">Preset name</string>
     <string name="settings_save_preset">Save current setup as preset</string>
     <string name="preset_saved">Preset saved</string>
-    <string name="max_presets_reached">Maximum 10 presets reached</string>
+    <string name="max_presets_reached">Maximum %1$d presets reached</string>
+    <string name="die_type_custom">Custom</string>
 
     <string name="presets_empty_title">No saved presets</string>
     <string name="presets_empty_hint">Configure dice on the roller screen, then save a preset from the settings.</string>

@@ -117,7 +117,7 @@ class RollDiceUseCaseTest {
                 val entry = useCase.roll(settings)
                 entry.values.forEach { value ->
                     assertTrue(
-                        "${type.label} value $value outside 1..${type.sides}",
+                        "${type.name} value $value outside 1..${type.sides}",
                         value in 1..type.sides,
                     )
                 }

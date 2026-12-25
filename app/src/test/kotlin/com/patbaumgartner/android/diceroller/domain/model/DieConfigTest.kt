@@ -11,8 +11,8 @@ class DieConfigTest {
     fun `standard die defaults span one to sides`() {
         DieType.entries.filter { it != DieType.CUSTOM }.forEach { type ->
             val config = DieConfig(type = type, minValue = 1, maxValue = type.sides)
-            assertEquals("wrong range for ${type.label}", 1, config.range().first)
-            assertEquals("wrong range for ${type.label}", type.sides, config.range().last)
+            assertEquals("wrong range for ${type.name}", 1, config.range().first)
+            assertEquals("wrong range for ${type.name}", type.sides, config.range().last)
         }
     }
 

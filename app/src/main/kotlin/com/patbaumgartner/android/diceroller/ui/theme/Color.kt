@@ -19,6 +19,17 @@ val InkMuted = Color(0xFF5C6669)
 val Graphite = Color(0xFF0E1211)
 val GraphiteRaised = Color(0xFF161C1B)
 
+// Derived scheme tints, shared across the fleet. They live here so Color.kt
+// stays the single palette source instead of scattering hex literals through
+// the scheme builders in Theme.kt.
+val CyanContainer = Color(0xFFD7F3FC)
+val CyanContainerDark = Color(0xFF123642)
+val OutlineMuted = Color(0xFF6C797E)
+val OutlineFaint = Color(0xFFCEDDE2)
+val OutlineMutedDark = Color(0xFF8A9BA1)
+val OutlineFaintDark = Color(0xFF3B4B51)
+val SurfaceHighest = Color(0xFFE2E8E8)
+
 // Dice accent colours (used for dice faces and pips).
 val DiceRed = Color(0xFFE53935)
 val DiceBlue = Color(0xFF1E88E5)

@@ -146,11 +146,6 @@ class RollerViewModel(
         _history.value = emptyList()
     }
 
-    fun resetRoll() {
-        _currentEntry.value = null
-        clearLocked()
-    }
-
     private fun refreshPresets() {
         try {
             _presets.value = settingsRepository.loadPresets()

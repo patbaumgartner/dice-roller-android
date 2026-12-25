@@ -39,6 +39,7 @@ const required = [
   'check-theme-design.mjs',
   'check-pip-patterns.mjs',
   'check-display-mode-wiring.mjs',
+  'check-die-numeral-design.mjs',
   'check-backhandler.mjs',
   'check-custom-range-wiring.mjs',
   'check-history-wiring.mjs',
@@ -56,7 +57,7 @@ for (const script of required) {
 requireMatch(ci, /yamllint \./, 'ci.yml does not run yamllint');
 requireText(ci, 'shellcheck', 'ci.yml does not run shellcheck');
 requireMatch(build, /^    name: Build and unit tests$/m, 'build job must be named Build and unit tests');
-requireText(build, 'testDebugUnitTest lintDebug assembleDebug assembleRelease', 'build gate is incomplete');
+requireText(build, 'testDebugUnitTest lintDebug assembleDebug assembleRelease assembleDebugAndroidTest bundleRelease', 'build gate is incomplete');
 
 requireText(instrumented, 'connectedDebugAndroidTest', 'instrumented job does not run connectedDebugAndroidTest');
 requireText(instrumented, 'if: failure()', 'instrumented reports must be uploaded on failure');

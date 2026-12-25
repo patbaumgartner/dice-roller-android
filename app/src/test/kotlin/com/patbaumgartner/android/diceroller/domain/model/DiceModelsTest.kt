@@ -35,7 +35,7 @@ class DiceModelsTest {
         assertEquals(20, DieType.D20.sides)
         assertEquals(100, DieType.D100.sides)
         assertEquals(0, DieType.CUSTOM.sides)
-        assertEquals("D100", DieType.D100.label)
+        assertEquals("D100", DieType.D100.name)
     }
 
     @Test

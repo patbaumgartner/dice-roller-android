@@ -58,10 +58,10 @@ app to make the two apps feel like a family.
 
 | Weight | Role |
 | - | - |
-| Light | Secondary labels, metadata |
+| Light | Display sizes: the total display and hero numerals |
 | Regular | Body text, descriptions |
-| Medium | Subtitles, active labels |
-| SemiBold | Headlines, total display, button labels, dice numerals |
+| Medium | Headlines, titles, subtitles, button labels |
+| SemiBold | Small titles (`titleSmall`), dice numerals |
 
 **Colour** anchors on a brand-cyan palette with warm neutral surfaces. Both
 light and dark schemes are fully defined in code and verified against the

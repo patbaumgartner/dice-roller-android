@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -111,10 +112,13 @@ internal fun PresetsScreen(
             title = { Text(stringResource(R.string.action_delete)) },
             text = { Text(stringResource(R.string.delete_preset_confirm)) },
             confirmButton = {
-                TextButton(onClick = {
-                    onApply(presets.first { it.id == pendingDeleteId })
-                    pendingDeleteId = null
-                }) {
+                TextButton(
+                    onClick = {
+                        pendingDeleteId?.let { onDelete(it) }
+                        pendingDeleteId = null
+                    },
+                    modifier = Modifier.testTag("preset_delete_confirm"),
+                ) {
                     Text(stringResource(R.string.action_delete))
                 }
             },
@@ -152,7 +156,6 @@ private fun PresetRow(
             Text(
                 text = preset.settings.diceCount.toString(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
             )
         }

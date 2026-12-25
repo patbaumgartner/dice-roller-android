@@ -109,7 +109,7 @@ the roller, so back never exits the app from a sub-screen.
 never touches it. A shake is debounced with a 500 ms cooldown.
 
 **Theming.** `DiceRollerTheme` picks a light or dark M3 color scheme from the
-system setting; both schemes are defined in `Color.kt` and verified on the
+system setting; both schemes are defined in `Theme.kt` and verified on the
 emulator in both modes.
 
 **Typography and design.** The app bundles the Manrope typeface (SIL Open Font

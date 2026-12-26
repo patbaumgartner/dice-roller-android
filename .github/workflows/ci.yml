@@ -67,7 +67,8 @@ jobs:
           node --test scripts/auto-merge-preflight.test.mjs
 
       - name: Test, lint, and package
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease \
+        run: >-
+          ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleRelease
           assembleDebugAndroidTest bundleRelease
 
       - name: Verify unit-test results and expected classes

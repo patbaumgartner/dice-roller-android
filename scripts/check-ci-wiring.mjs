@@ -57,7 +57,9 @@ for (const script of required) {
 requireMatch(ci, /yamllint \./, 'ci.yml does not run yamllint');
 requireText(ci, 'shellcheck', 'ci.yml does not run shellcheck');
 requireMatch(build, /^    name: Build and unit tests$/m, 'build job must be named Build and unit tests');
-requireText(build, 'testDebugUnitTest lintDebug assembleDebug assembleRelease assembleDebugAndroidTest bundleRelease', 'build gate is incomplete');
+// Shell line continuations (`\` + newline) split long commands; join them before matching.
+const buildCommand = build.replace(/[ \t]*\\[ \t]*\n[ \t]*/g, ' ');
+requireText(buildCommand, 'testDebugUnitTest lintDebug assembleDebug assembleRelease assembleDebugAndroidTest bundleRelease', 'build gate is incomplete');
 
 requireText(instrumented, 'connectedDebugAndroidTest', 'instrumented job does not run connectedDebugAndroidTest');
 requireText(instrumented, 'if: failure()', 'instrumented reports must be uploaded on failure');

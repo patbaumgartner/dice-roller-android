@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -168,6 +169,10 @@ class RollerAppTest {
         compose.onNodeWithContentDescription(str(R.string.cd_back)).performClick()
 
         // … open it in the presets screen …
+        // The back navigation crossfades; wait for the roller (with its menu) to settle.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithContentDescription(str(R.string.cd_menu)).fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_presets)).performClick()
         compose.onNodeWithText("E2E preset").assertIsDisplayed()

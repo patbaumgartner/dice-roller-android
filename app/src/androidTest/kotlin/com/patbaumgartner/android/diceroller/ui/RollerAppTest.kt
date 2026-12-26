@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -23,7 +24,6 @@ import com.patbaumgartner.android.diceroller.data.settings.SettingsRepository
 import com.patbaumgartner.android.diceroller.domain.model.DicePreset
 import com.patbaumgartner.android.diceroller.domain.model.DisplayMode
 import com.patbaumgartner.android.diceroller.domain.model.RollSettings
-import com.patbaumgartner.android.diceroller.domain.model.DieType
 import com.patbaumgartner.android.diceroller.ui.MainActivity
 import org.junit.Rule
 import org.junit.Test
@@ -121,7 +121,7 @@ class RollerAppTest {
     fun settingsOffersACustomRange() {
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_settings)).performClick()
-        compose.onNodeWithText(DieType.CUSTOM.label).performClick()
+        compose.onNodeWithText(compose.activity.getString(R.string.die_type_custom)).performClick()
         compose.onNodeWithText("Range:", substring = true).assertIsDisplayed()
     }
 
@@ -155,6 +155,39 @@ class RollerAppTest {
 
         compose.onAllNodes(hasStateDescription(str(R.string.cd_die_locked))).assertCountEquals(1)
         compose.onAllNodes(hasStateDescription(str(R.string.cd_die_unlocked))).assertCountEquals(unlockedCount - 1)
+    }
+
+    @Test
+    fun savedPresetCanBeDeletedFromThePresetsScreen() {
+        // Save a preset through the real settings flow …
+        compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
+        compose.onNodeWithText(str(R.string.screen_settings)).performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("E2E preset")
+        compose.onNodeWithText(str(R.string.settings_save_preset)).performClick()
+        compose.onNodeWithContentDescription(str(R.string.cd_back)).performClick()
+
+        // … open it in the presets screen …
+        compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
+        compose.onNodeWithText(str(R.string.screen_presets)).performClick()
+        compose.onNodeWithText("E2E preset").assertIsDisplayed()
+
+        // … delete it through the confirmation dialog …
+        compose.onNodeWithContentDescription(str(R.string.action_delete)).performClick()
+        compose.onNodeWithTag("preset_delete_confirm").performClick()
+
+        // The row must disappear while staying on the presets screen. The old
+        // regression applied the preset and navigated back to the roller.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("E2E preset").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithText(str(R.string.screen_presets)).assertIsDisplayed()
+        compose.onNodeWithText(str(R.string.presets_empty_title)).assertIsDisplayed()
+        assertEquals(
+            "deleting the last preset must empty the stored list",
+            "[]",
+            compose.activity.getSharedPreferences("dice_roller_prefs", Context.MODE_PRIVATE)
+                .getString("dice_presets", null),
+        )
     }
 
     @Test

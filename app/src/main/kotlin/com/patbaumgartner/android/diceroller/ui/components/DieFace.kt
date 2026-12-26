@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.patbaumgartner.android.diceroller.R
 import com.patbaumgartner.android.diceroller.ui.theme.DiceRollerFontFamily
+import com.patbaumgartner.android.diceroller.ui.theme.Ink
+import com.patbaumgartner.android.diceroller.ui.theme.PorcelainRaised
 
 /**
  * A rounded die with an opaque top-to-bottom gradient, pips for faces 1-6 and the
@@ -87,7 +89,7 @@ private fun Color.darken(): Color = Color(
 /** Ink colour: dark on light accents, white on saturated accents. */
 private fun faceInk(accent: Color): Color {
     val luminance = 0.2126f * accent.red + 0.7152f * accent.green + 0.0722f * accent.blue
-    return if (luminance > 0.62f) Color(0xFF14181A) else Color.White
+    return if (luminance > 0.62f) Ink else PorcelainRaised
 }
 
 /**

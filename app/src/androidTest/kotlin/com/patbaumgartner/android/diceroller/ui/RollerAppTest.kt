@@ -11,11 +11,13 @@ import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -170,8 +172,16 @@ class RollerAppTest {
 
         // … open it in the presets screen …
         // The back navigation crossfades; wait for the roller (with its menu) to settle.
-        compose.waitUntil(5_000) {
-            compose.onAllNodesWithContentDescription(str(R.string.cd_menu)).fetchSemanticsNodes().isNotEmpty()
+        try {
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithContentDescription(str(R.string.cd_menu)).fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: AssertionError) {
+            throw AssertionError(
+                "roller menu never reappeared after back from settings; visible nodes:\n" +
+                    compose.onRoot(useUnmergedTree = true).printToString(),
+                e,
+            )
         }
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_presets)).performClick()

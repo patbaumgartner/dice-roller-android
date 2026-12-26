@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.patbaumgartner.android.diceroller.R
 import com.patbaumgartner.android.diceroller.ui.AuthorNote
@@ -78,7 +77,7 @@ internal fun SettingsScreen(
     var saveFeedback by remember { mutableStateOf<String?>(null) }
     var licensesShown by remember { mutableStateOf(false) }
     val presetSavedMessage = stringResource(R.string.preset_saved)
-    val maxPresetsMessage = stringResource(R.string.max_presets_reached)
+    val maxPresetsMessage = stringResource(R.string.max_presets_reached, Limits.MAX_PRESETS)
     val resources = LocalResources.current
 
     Column(
@@ -230,7 +229,7 @@ private fun DieTypeRow(config: DieConfig, onConfigChange: (DieConfig) -> Unit) {
                             },
                         )
                     },
-                    label = { Text(type.label, fontWeight = FontWeight.Medium) },
+                    label = { Text(dieTypeLabel(type)) },
                     shape = RoundedCornerShape(12.dp),
                 )
             }

@@ -169,7 +169,15 @@ class RollerAppTest {
         compose.onNodeWithText(str(R.string.screen_settings)).performClick()
         compose.onNode(hasSetTextAction()).performTextInput("E2E preset")
         compose.onNodeWithText(str(R.string.settings_save_preset)).performClick()
-        compose.onNodeWithContentDescription(str(R.string.cd_back)).performClick()
+
+        // Typing into the preset field scrolled the settings list down, putting
+        // the header's back button outside the visible viewport. Navigate back
+        // through the back dispatcher like the other navigation tests instead of
+        // clicking an off-screen button.
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitForIdle()
 
         // … open it in the presets screen …
         // The back navigation crossfades; wait for the roller (with its menu) to settle.

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -176,7 +177,7 @@ class RollerAppTest {
             compose.waitUntil(5_000) {
                 compose.onAllNodesWithContentDescription(str(R.string.cd_menu)).fetchSemanticsNodes().isNotEmpty()
             }
-        } catch (e: AssertionError) {
+        } catch (e: ComposeTimeoutException) {
             throw AssertionError(
                 "roller menu never reappeared after back from settings; visible nodes:\n" +
                     compose.onRoot(useUnmergedTree = true).printToString(),

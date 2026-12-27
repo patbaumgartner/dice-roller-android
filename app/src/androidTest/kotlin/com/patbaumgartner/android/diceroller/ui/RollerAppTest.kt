@@ -170,15 +170,12 @@ class RollerAppTest {
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_settings)).performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("E2E preset")
-        compose.onAllNodesWithText("Save", substring = true).fetchSemanticsNodes().forEachIndexed { i, node ->
-            println(
-                "PresetE2E: saveText[$i] text=${node.config.getOrNull(SemanticsProperties.Text)} " +
-                    "disabled=${node.config.getOrNull(SemanticsProperties.Disabled) != null} " +
-                    "hasOnClick=${node.config.getOrNull(SemanticsActions.OnClick) != null} " +
-                    "tag=${node.config.getOrNull(SemanticsProperties.TestTag)}"
-            )
-        }
-        compose.onNodeWithText(str(R.string.settings_save_preset)).performClick()
+        // performClick routes through Espresso's accessibility ACTION_CLICK, which is
+        // silently dropped for nodes not on screen — the focused field's IME covers the
+        // bottom half, hiding the save button. Dispatch the OnClick semantics action
+        // directly instead (same pattern as the slider's SetProgress above).
+        compose.onNodeWithText(str(R.string.settings_save_preset))
+            .performSemanticsAction(SemanticsActions.OnClick)
         compose.waitForIdle()
         // Diagnostics: what did the save actually do?
         val prefs = compose.activity.getSharedPreferences("dice_roller_prefs", Context.MODE_PRIVATE)

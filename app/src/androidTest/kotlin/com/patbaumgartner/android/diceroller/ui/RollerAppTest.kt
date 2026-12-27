@@ -194,9 +194,11 @@ class RollerAppTest {
         }
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_presets)).performClick()
-        // Crossfade from settings→roller→presets can still be settling (the stale
-        // settings screen keeps the preset-name field mounted); let it finish.
-        compose.waitForIdle()
+        // Wait for the presets screen to be on-screen before looking for its rows.
+        // This also resolves the crossfade: once the PageHeader with the back button
+        // for presets is visible, the Settings screen's TextField can no longer be matched
+        // (its semantic tree is gone — Crossfade shows only one screen at a time).
+        compose.onNodeWithContentDescription(str(R.string.cd_back)).assertIsDisplayed()
         compose.onNodeWithText("E2E preset").assertIsDisplayed()
 
         // … delete it through the confirmation dialog …

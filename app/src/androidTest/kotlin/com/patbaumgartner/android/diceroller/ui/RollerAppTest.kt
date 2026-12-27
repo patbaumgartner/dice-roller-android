@@ -199,7 +199,18 @@ class RollerAppTest {
         // for presets is visible, the Settings screen's TextField can no longer be matched
         // (its semantic tree is gone — Crossfade shows only one screen at a time).
         compose.onNodeWithContentDescription(str(R.string.cd_back)).assertIsDisplayed()
-        compose.onNodeWithText("E2E preset").assertIsDisplayed()
+        try {
+            compose.onNodeWithText("E2E preset").assertIsDisplayed()
+        } catch (e: AssertionError) {
+            val prefs = compose.activity.getSharedPreferences("dice_roller_prefs", Context.MODE_PRIVATE)
+            throw AssertionError(
+                "preset row not visible on presets screen; stored dice_presets=" +
+                    prefs.getString("dice_presets", null) +
+                    "\n=== merged tree ===\n" + compose.onRoot().printToString() +
+                    "\n=== unmerged tree ===\n" + compose.onRoot(useUnmergedTree = true).printToString(),
+                e,
+            )
+        }
 
         // … delete it through the confirmation dialog …
         compose.onNodeWithContentDescription(str(R.string.action_delete)).performClick()

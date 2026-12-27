@@ -194,6 +194,9 @@ class RollerAppTest {
         }
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_presets)).performClick()
+        // Crossfade from settings→roller→presets can still be settling (the stale
+        // settings screen keeps the preset-name field mounted); let it finish.
+        compose.waitForIdle()
         compose.onNodeWithText("E2E preset").assertIsDisplayed()
 
         // … delete it through the confirmation dialog …

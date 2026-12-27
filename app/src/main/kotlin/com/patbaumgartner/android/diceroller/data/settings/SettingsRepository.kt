@@ -78,8 +78,10 @@ class SettingsRepository(context: Context) : SettingsStore {
     }
 
     override fun savePreset(preset: DicePreset): Boolean {
+        android.util.Log.d("PresetE2E", "repo.savePreset entry id=${preset.id} name='${preset.name}'")
         val normalizedPreset = preset.copy(settings = preset.settings.normalized())
         val current = loadPresets().toMutableList()
+        android.util.Log.d("PresetE2E", "repo.savePreset loaded ${current.size} presets")
         val existingIndex = current.indexOfFirst { it.id == normalizedPreset.id }
         if (existingIndex >= 0) {
             current[existingIndex] = normalizedPreset
@@ -88,6 +90,7 @@ class SettingsRepository(context: Context) : SettingsStore {
             current.add(normalizedPreset)
         }
         prefs.edit { putString(KEY_PRESETS, json.encodeToString(current)) }
+        android.util.Log.d("PresetE2E", "repo.savePreset wrote ${current.size} presets to prefs")
         return true
     }
 

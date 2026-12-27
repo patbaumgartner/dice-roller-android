@@ -20,6 +20,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.EditableText
+import androidx.compose.ui.semantics.Text
+import androidx.compose.ui.semantics.OnClick
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -169,6 +173,16 @@ class RollerAppTest {
         compose.onNodeWithText(str(R.string.screen_settings)).performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("E2E preset")
         compose.onNodeWithText(str(R.string.settings_save_preset)).performClick()
+        compose.waitForIdle()
+        // Diagnostics: what did the save actually do?
+        val prefs = compose.activity.getSharedPreferences("dice_roller_prefs", Context.MODE_PRIVATE)
+        println("PresetE2E: stored after save = ${prefs.getString("dice_presets", null)}")
+        compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().forEachIndexed { i, node ->
+            println(
+                "PresetE2E: field[$i] editable='${node.config.getOrNull(EditableText)}' " +
+                    "text='${node.config.getOrNull(Text)}' hasOnClick=${node.config.getOrNull(OnClick) != null}"
+            )
+        }
 
         // Typing into the preset field scrolled the settings list down, putting
         // the header's back button outside the visible viewport. Navigate back

@@ -1,6 +1,5 @@
 package com.patbaumgartner.android.diceroller.ui
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.patbaumgartner.android.diceroller.data.settings.PresetStorageException
 import com.patbaumgartner.android.diceroller.data.settings.SettingsStore
@@ -115,25 +114,15 @@ class RollerViewModel(
     }
 
     fun savePreset(name: String): PresetSaveResult {
-        Log.d("PresetE2E", "VM.savePreset entry name='$name' presets=${_presets.value.size}")
-        if (!Limits.canAddPreset(_presets.value.size)) {
-            Log.d("PresetE2E", "VM.savePreset -> LIMIT_REACHED (cap)")
-            return PresetSaveResult.LIMIT_REACHED
-        }
+        if (!Limits.canAddPreset(_presets.value.size)) return PresetSaveResult.LIMIT_REACHED
         val cappedName = name.trim().take(Limits.MAX_PRESET_NAME_LENGTH)
-        if (cappedName.isBlank()) {
-            Log.d("PresetE2E", "VM.savePreset -> LIMIT_REACHED (blank name)")
-            return PresetSaveResult.LIMIT_REACHED
-        }
+        if (cappedName.isBlank()) return PresetSaveResult.LIMIT_REACHED
         val preset = DicePreset(name = cappedName, settings = _settings.value)
         return try {
-            val wrote = settingsRepository.savePreset(preset)
-            Log.d("PresetE2E", "VM.savePreset repository wrote=$wrote")
-            if (!wrote) return PresetSaveResult.LIMIT_REACHED
+            if (!settingsRepository.savePreset(preset)) return PresetSaveResult.LIMIT_REACHED
             refreshPresets()
             if (_presetStorageError.value) PresetSaveResult.STORAGE_ERROR else PresetSaveResult.SAVED
         } catch (_: PresetStorageException) {
-            Log.d("PresetE2E", "VM.savePreset -> PresetStorageException")
             _presetStorageError.value = true
             PresetSaveResult.STORAGE_ERROR
         }

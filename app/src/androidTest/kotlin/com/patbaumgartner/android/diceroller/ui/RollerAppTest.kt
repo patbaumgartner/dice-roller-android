@@ -20,9 +20,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.EditableText
-import androidx.compose.ui.semantics.Text
-import androidx.compose.ui.semantics.OnClick
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
@@ -179,8 +177,9 @@ class RollerAppTest {
         println("PresetE2E: stored after save = ${prefs.getString("dice_presets", null)}")
         compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().forEachIndexed { i, node ->
             println(
-                "PresetE2E: field[$i] editable='${node.config.getOrNull(EditableText)}' " +
-                    "text='${node.config.getOrNull(Text)}' hasOnClick=${node.config.getOrNull(OnClick) != null}"
+                "PresetE2E: field[$i] editable='${node.config.getOrNull(SemanticsProperties.EditableText)}' " +
+                    "text='${node.config.getOrNull(SemanticsProperties.Text)}' " +
+                    "hasOnClick=${node.config.getOrNull(SemanticsActions.OnClick) != null}"
             )
         }
 

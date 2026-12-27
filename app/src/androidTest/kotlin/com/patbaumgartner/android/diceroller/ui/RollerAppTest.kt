@@ -17,7 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performSemanticsAction
@@ -167,7 +167,7 @@ class RollerAppTest {
         // Save a preset through the real settings flow …
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_settings)).performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("E2E preset")
+        compose.onNode(hasSetTextAction()).performTextReplacement("E2E preset")
         compose.onNodeWithText(str(R.string.settings_save_preset)).performClick()
 
         // Typing into the preset field scrolled the settings list down, putting
@@ -200,17 +200,22 @@ class RollerAppTest {
         // (its semantic tree is gone — Crossfade shows only one screen at a time).
         compose.onNodeWithContentDescription(str(R.string.cd_back)).assertIsDisplayed()
         try {
-            compose.onNodeWithText("E2E preset").assertIsDisplayed()
-        } catch (e: AssertionError) {
+            // The saved preset lands in the VM state before the screen switch, so the
+            // row appears as soon as the presets screen composes. Gating the lookup
+            // behind waitUntil also keeps the assertion away from mid-crossfade trees.
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("E2E preset").fetchSemanticsNodes().isNotEmpty()
+            }
+        } catch (e: ComposeTimeoutException) {
             val prefs = compose.activity.getSharedPreferences("dice_roller_prefs", Context.MODE_PRIVATE)
             throw AssertionError(
-                "preset row not visible on presets screen; stored dice_presets=" +
+                "preset row never appeared after saving; stored dice_presets=" +
                     prefs.getString("dice_presets", null) +
-                    "\n=== merged tree ===\n" + compose.onRoot().printToString() +
-                    "\n=== unmerged tree ===\n" + compose.onRoot(useUnmergedTree = true).printToString(),
+                    "\n=== merged tree ===\n" + compose.onRoot().printToString(),
                 e,
             )
         }
+        compose.onNodeWithText("E2E preset").assertIsDisplayed()
 
         // … delete it through the confirmation dialog …
         compose.onNodeWithContentDescription(str(R.string.action_delete)).performClick()

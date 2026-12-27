@@ -20,8 +20,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.printToString
 import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -176,17 +174,6 @@ class RollerAppTest {
         // directly instead (same pattern as the slider's SetProgress above).
         compose.onNodeWithText(str(R.string.settings_save_preset))
             .performSemanticsAction(SemanticsActions.OnClick)
-        compose.waitForIdle()
-        // Diagnostics: what did the save actually do?
-        val prefs = compose.activity.getSharedPreferences("dice_roller_prefs", Context.MODE_PRIVATE)
-        println("PresetE2E: stored after save = ${prefs.getString("dice_presets", null)}")
-        compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().forEachIndexed { i, node ->
-            println(
-                "PresetE2E: field[$i] editable='${node.config.getOrNull(SemanticsProperties.EditableText)}' " +
-                    "text='${node.config.getOrNull(SemanticsProperties.Text)}' " +
-                    "hasOnClick=${node.config.getOrNull(SemanticsActions.OnClick) != null}"
-            )
-        }
 
         // Typing into the preset field scrolled the settings list down, putting
         // the header's back button outside the visible viewport. Navigate back

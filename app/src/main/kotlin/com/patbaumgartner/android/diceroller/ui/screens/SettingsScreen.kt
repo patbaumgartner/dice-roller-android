@@ -308,10 +308,7 @@ private fun SavePresetSection(
             shape = RoundedCornerShape(14.dp),
         )
         Button(
-            onClick = {
-                android.util.Log.d("PresetE2E", "SavePresetSection.button onClick presetName='$presetName' canSave=$canSave")
-                onSave()
-            },
+            onClick = onSave,
             enabled = canSave && presetName.isNotBlank(),
             modifier = Modifier
                 .fillMaxWidth()

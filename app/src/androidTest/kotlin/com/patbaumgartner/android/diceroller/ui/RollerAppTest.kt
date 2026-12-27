@@ -170,6 +170,14 @@ class RollerAppTest {
         compose.onNodeWithContentDescription(str(R.string.cd_menu)).performClick()
         compose.onNodeWithText(str(R.string.screen_settings)).performClick()
         compose.onNode(hasSetTextAction()).performTextReplacement("E2E preset")
+        compose.onAllNodesWithText("Save", substring = true).fetchSemanticsNodes().forEachIndexed { i, node ->
+            println(
+                "PresetE2E: saveText[$i] text=${node.config.getOrNull(SemanticsProperties.Text)} " +
+                    "disabled=${node.config.getOrNull(SemanticsProperties.Disabled) != null} " +
+                    "hasOnClick=${node.config.getOrNull(SemanticsActions.OnClick) != null} " +
+                    "tag=${node.config.getOrNull(SemanticsProperties.TestTag)}"
+            )
+        }
         compose.onNodeWithText(str(R.string.settings_save_preset)).performClick()
         compose.waitForIdle()
         // Diagnostics: what did the save actually do?

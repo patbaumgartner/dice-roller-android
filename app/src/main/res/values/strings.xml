@@ -10,6 +10,8 @@
     <string name="action_cancel">Cancel</string>
 
     <string name="dice_count_label">Dice: %1$d</string>
+    <string name="cd_dice_count">Dice count</string>
+    <string name="cd_dice_count_value">%1$d dice</string>
     <string name="die_type_label">Die type</string>
     <string name="custom_range_label">Range: %1$d–%2$d</string>
 

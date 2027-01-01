@@ -193,8 +193,9 @@ test('merge uses AUTO_MERGE_TOKEN while metadata and preflight keep GITHUB_TOKEN
 test('missing automation token fails before invoking merge', () => {
   const result = runMerge('');
   assert.notEqual(result.status, 0, result.output);
-  assert.match(result.output, /repository owner must configure AUTO_MERGE_TOKEN/);
+  assert.match(result.output, /AUTO_MERGE_TOKEN is empty or not configured/);
   assert.match(result.output, /Contents write, Pull requests write, and Workflows write/);
+  assert.match(result.output, /merged pushes trigger CI and releases/);
   assert.equal(result.calls, '', 'merge must not be attempted without the token');
 });
 
@@ -233,7 +234,7 @@ test('required context in effective main rules allows auto-merge using only the 
     pages: [[requiredStatusRule('CodeQL')], [requiredStatusRule()]],
   });
   assert.equal(result.status, 0, result.output);
-  assert.match(result.output, /active main ruleset/);
+  assert.match(result.output, /Active main branch rules require/);
   assert.ok(result.calls.includes('api --paginate --slurp repos/owner/repo/rules/branches/main?per_page=100'));
   assert.ok(!result.calls.includes('/branches/main/protection'));
   assert.ok(!result.calls.includes('/rulesets'));
@@ -242,7 +243,7 @@ test('required context in effective main rules allows auto-merge using only the 
 test('wrong context does not allow auto-merge', () => {
   const result = runPreflight({ pages: [[requiredStatusRule('Build and unit tests')]] });
   assert.notEqual(result.status, 0, result.output);
-  assert.match(result.output, /active main ruleset/);
+  assert.match(result.output, /repository owner must configure an active main ruleset/);
 });
 
 test('context must match exactly', () => {
@@ -271,5 +272,5 @@ test('missing active main rules fail with an actionable owner error', () => {
 test('main-rules API failure prevents auto-merge', () => {
   const result = runPreflight({ failRulesRead: true });
   assert.notEqual(result.status, 0);
-  assert.match(result.output, /Could not read active main rules/);
+  assert.match(result.output, /Could not read main branch-rules metadata/);
 });

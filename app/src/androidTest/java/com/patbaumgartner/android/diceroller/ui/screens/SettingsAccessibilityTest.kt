@@ -2,6 +2,7 @@ package com.patbaumgartner.android.diceroller.ui.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -28,13 +29,25 @@ class SettingsAccessibilityTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<MainActivity>()
 
+    /**
+     * Opens the menu and navigates to Settings, waiting for the dropdown to settle.
+     */
+    private fun openSettings() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
+        // The dropdown menu appears asynchronously; wait for the Settings entry to be present.
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText(context.getString(R.string.screen_settings))
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
+    }
+
     @Test
     fun soundEffectsToggleIsALabelledToggleable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        // Open menu and navigate to Settings
-        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
+        openSettings()
         val soundRow = composeRule.onNodeWithText(context.getString(R.string.settings_sound))
 
         soundRow.assertIsDisplayed()
@@ -50,9 +63,7 @@ class SettingsAccessibilityTest {
     fun hapticFeedbackToggleIsALabelledToggleable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        // Open menu and navigate to Settings
-        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
+        openSettings()
         val hapticRow = composeRule.onNodeWithText(context.getString(R.string.settings_haptics))
 
         hapticRow.assertIsDisplayed()
@@ -68,9 +79,7 @@ class SettingsAccessibilityTest {
     fun shakeToRollToggleIsALabelledToggleable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        // Open menu and navigate to Settings
-        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
+        openSettings()
         val shakeRow = composeRule.onNodeWithText(context.getString(R.string.settings_shake))
 
         shakeRow.assertIsDisplayed()
@@ -86,9 +95,7 @@ class SettingsAccessibilityTest {
     fun diceCountSliderHasContentDescriptionAndStateDescription() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        // Open menu and navigate to Settings
-        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
+        openSettings()
         val slider = composeRule.onNodeWithTag("dice-count-slider")
 
         slider.assertIsDisplayed()

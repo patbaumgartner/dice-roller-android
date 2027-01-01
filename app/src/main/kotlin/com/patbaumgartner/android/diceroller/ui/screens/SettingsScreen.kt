@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -38,6 +39,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.patbaumgartner.android.diceroller.R
 import com.patbaumgartner.android.diceroller.ui.AuthorNote
@@ -193,11 +198,18 @@ private fun DiceCountRow(count: Int, onCountChange: (Int) -> Unit) {
             style = MaterialTheme.typography.titleMedium,
         )
         var pendingCount by remember { mutableStateOf(count) }
+        val diceCountLabel = stringResource(R.string.cd_dice_count)
+        val diceCountValue = stringResource(R.string.cd_dice_count_value, pendingCount)
         Slider(
             value = pendingCount.toFloat(),
             onValueChange = { pendingCount = it.toInt() },
             onValueChangeFinished = { onCountChange(pendingCount) },
-            modifier = Modifier.testTag("dice-count-slider"),
+            modifier = Modifier
+                .testTag("dice-count-slider")
+                .semantics {
+                    contentDescription = diceCountLabel
+                    stateDescription = diceCountValue
+                },
             valueRange = RollerViewModel.MIN_DICE.toFloat()..RollerViewModel.MAX_DICE.toFloat(),
             steps = RollerViewModel.MAX_DICE - RollerViewModel.MIN_DICE - 1,
             colors = SliderDefaults.colors(
@@ -281,12 +293,15 @@ private fun SettingsSection(title: String, content: @Composable () -> Unit) {
 @Composable
 private fun ToggleRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = checked, onValueChange = onCheckedChange, role = Role.Switch)
+            .semantics(mergeDescendants = true) {}
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

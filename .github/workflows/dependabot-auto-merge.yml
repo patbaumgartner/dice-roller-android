@@ -31,7 +31,8 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       # A queued merge is safe only when hosted settings hold it for the aggregate
-      # CI check. This read-only preflight fails closed when main is not protected.
+      # CI check. Branch-rules metadata is readable with GITHUB_TOKEN; classic
+      # protection and detailed ruleset APIs require unavailable Administration access.
       - name: Verify main requires the aggregate CI check
         if: >-
           steps.metadata.outputs.update-type == 'version-update:semver-patch'
@@ -42,9 +43,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          if ! rules_pages="$(gh api --paginate --slurp \
+          if ! branch_rule_pages="$(gh api --paginate --slurp \
             "repos/$GITHUB_REPOSITORY/rules/branches/main?per_page=100")"; then
-            echo "::error::Could not read active main rules; refusing to enable auto-merge."
+            echo "::error::Could not read main branch-rules metadata; refusing to enable auto-merge."
             exit 1
           fi
 
@@ -52,13 +53,14 @@ jobs:
             any(.[][];
               .type == "required_status_checks"
               and any(.parameters.required_status_checks[]?; .context == $required))
-          ' <<<"$rules_pages" >/dev/null; then
-            echo "An active main ruleset requires '$REQUIRED_CONTEXT'."
+          ' <<<"$branch_rule_pages" >/dev/null; then
+            echo "Active main branch rules require '$REQUIRED_CONTEXT'."
             exit 0
           fi
 
-          echo "::error::Auto-merge blocked: the repository owner must configure an active main ruleset" \
-            "requiring '$REQUIRED_CONTEXT', then rerun this workflow."
+          echo "::error::Auto-merge blocked: active main branch rules do not require" \
+            "'$REQUIRED_CONTEXT'. The repository owner must configure an active main ruleset" \
+            "with that required context; classic branch protection alone is not visible here."
           exit 1
 
       # Only queues the merge after the fail-closed preflight above has proved that
@@ -68,10 +70,10 @@ jobs:
           steps.metadata.outputs.update-type == 'version-update:semver-patch'
           || steps.metadata.outputs.update-type == 'version-update:semver-minor'
         run: |
-          set -euo pipefail
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::The repository owner must configure AUTO_MERGE_TOKEN with Contents write," \
-              "Pull requests write, and Workflows write on this repository so merged pushes trigger CI and releases."
+            echo "::error::AUTO_MERGE_TOKEN is empty or not configured." \
+              "Add a fine-grained token with Contents write, Pull requests write, and Workflows write" \
+              "on this repository so merged pushes trigger CI and releases; auto-merge remains disabled."
             exit 1
           fi
           gh pr merge --auto --rebase "$PR_URL"

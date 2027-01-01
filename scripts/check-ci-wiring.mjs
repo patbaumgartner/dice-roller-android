@@ -78,20 +78,12 @@ requireMatch(verify, /^    name: Test, lint, and package$/m, 'required aggregate
 requireMatch(verify, /^    if: \$\{\{ always\(\) \}\}$/m, 'aggregate must run after failed dependencies');
 requireMatch(verify, /^    needs: \[build, instrumented\]$/m, 'aggregate must need build and instrumented');
 requireMatch(verify, /^    timeout-minutes: 5$/m, 'aggregate must time out after five minutes');
-requireMatch(
-  verify,
-  /\[ "\$\{\{ needs\.build\.result \}\}" != "success" \]/,
-  'aggregate does not require build success',
-);
-requireMatch(
-  verify,
-  /\[ "\$\{\{ needs\.instrumented\.result \}\}" != "success" \]/,
-  'aggregate does not require instrumented success',
-);
-requireText(verify, 'exit 1', 'aggregate must fail when either dependency fails');
+requireMatch(verify, /BUILD_RESULT: \$\{\{ needs\.build\.result \}\}/, 'aggregate must receive the build result via env');
+requireMatch(verify, /INSTRUMENTED_RESULT: \$\{\{ needs\.instrumented\.result \}\}/, 'aggregate must receive the instrumented result via env');
+requireText(verify, 'exit "$failed"', 'aggregate must fail when either dependency fails');
 requireText(
   verify,
-  'echo "Build and unit tests and instrumented tests succeeded."',
+  'echo "Build, unit tests, and instrumented tests all succeeded."',
   'aggregate must print a success message',
 );
 

@@ -84,6 +84,8 @@ class SettingsAccessibilityTest {
 
     @Test
     fun diceCountSliderHasContentDescriptionAndStateDescription() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+
         // Open menu and navigate to Settings
         composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
         composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()

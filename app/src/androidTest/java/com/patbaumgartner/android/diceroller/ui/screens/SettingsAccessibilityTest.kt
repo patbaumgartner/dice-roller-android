@@ -32,7 +32,9 @@ class SettingsAccessibilityTest {
     fun soundEffectsToggleIsALabelledToggleable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        composeRule.onNodeWithContentDescription("Settings").performClick()
+        // Open menu and navigate to Settings
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
         val soundRow = composeRule.onNodeWithText(context.getString(R.string.settings_sound))
 
         soundRow.assertIsDisplayed()
@@ -48,7 +50,9 @@ class SettingsAccessibilityTest {
     fun hapticFeedbackToggleIsALabelledToggleable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        composeRule.onNodeWithContentDescription("Settings").performClick()
+        // Open menu and navigate to Settings
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
         val hapticRow = composeRule.onNodeWithText(context.getString(R.string.settings_haptics))
 
         hapticRow.assertIsDisplayed()
@@ -64,7 +68,9 @@ class SettingsAccessibilityTest {
     fun shakeToRollToggleIsALabelledToggleable() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        composeRule.onNodeWithContentDescription("Settings").performClick()
+        // Open menu and navigate to Settings
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
         val shakeRow = composeRule.onNodeWithText(context.getString(R.string.settings_shake))
 
         shakeRow.assertIsDisplayed()
@@ -78,7 +84,9 @@ class SettingsAccessibilityTest {
 
     @Test
     fun diceCountSliderHasContentDescriptionAndStateDescription() {
-        composeRule.onNodeWithContentDescription("Settings").performClick()
+        // Open menu and navigate to Settings
+        composeRule.onNodeWithContentDescription(context.getString(R.string.cd_menu)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.screen_settings)).performClick()
         val slider = composeRule.onNodeWithTag("dice-count-slider")
 
         slider.assertIsDisplayed()
